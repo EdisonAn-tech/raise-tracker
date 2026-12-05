@@ -1,0 +1,320 @@
+{
+ "updated": "2026-12-05T00:51+00:00",
+ "window_days": 180,
+ "venture_min": 2000000,
+ "venture_max": 150000000,
+ "role_keywords": [
+  "growth",
+  "partnership",
+  "operations",
+  "community",
+  "business development",
+  "chief of staff",
+  "strategy",
+  "go-to-market",
+  "gtm",
+  "founding"
+ ],
+ "counts_by_day": {
+  "2026-09-08": {
+   "operating": 53,
+   "fund": 252,
+   "real_estate": 15
+  },
+  "2026-09-09": {
+   "operating": 56,
+   "fund": 263,
+   "real_estate": 15
+  },
+  "2026-09-10": {
+   "operating": 61,
+   "fund": 258,
+   "real_estate": 12
+  },
+  "2026-09-11": {
+   "operating": 54,
+   "fund": 299,
+   "real_estate": 19
+  },
+  "2026-09-14": {
+   "operating": 51,
+   "fund": 158,
+   "real_estate": 9
+  },
+  "2026-09-15": {
+   "operating": 64,
+   "fund": 216,
+   "real_estate": 14
+  },
+  "2026-09-16": {
+   "operating": 48,
+   "fund": 187,
+   "real_estate": 16
+  },
+  "2026-09-17": {
+   "operating": 52,
+   "fund": 273,
+   "real_estate": 16
+  },
+  "2026-09-18": {
+   "operating": 55,
+   "fund": 205,
+   "real_estate": 18
+  },
+  "2026-09-21": {
+   "operating": 52,
+   "fund": 142,
+   "real_estate": 8
+  },
+  "2026-09-22": {
+   "operating": 47,
+   "fund": 184,
+   "real_estate": 16
+  },
+  "2026-09-23": {
+   "operating": 44,
+   "fund": 189,
+   "real_estate": 16
+  },
+  "2026-09-24": {
+   "operating": 35,
+   "fund": 167,
+   "real_estate": 18
+  },
+  "2026-09-25": {
+   "operating": 60,
+   "fund": 231,
+   "real_estate": 11
+  },
+  "2026-09-28": {
+   "operating": 58,
+   "fund": 132,
+   "real_estate": 19
+  },
+  "2026-09-29": {
+   "operating": 61,
+   "fund": 272,
+   "real_estate": 9
+  },
+  "2026-09-30": {
+   "operating": 47,
+   "fund": 266,
+   "real_estate": 16
+  },
+  "2026-10-01": {
+   "operating": 59,
+   "fund": 221,
+   "real_estate": 11
+  },
+  "2026-10-02": {
+   "operating": 58,
+   "fund": 231,
+   "real_estate": 17
+  },
+  "2026-10-05": {
+   "operating": 43,
+   "fund": 129,
+   "real_estate": 10
+  },
+  "2026-10-06": {
+   "operating": 58,
+   "fund": 250,
+   "real_estate": 16
+  },
+  "2026-10-07": {
+   "operating": 64,
+   "fund": 231,
+   "real_estate": 12
+  },
+  "2026-10-08": {
+   "operating": 60,
+   "fund": 235,
+   "real_estate": 7
+  },
+  "2026-10-09": {
+   "operating": 74,
+   "fund": 282,
+   "real_estate": 9
+  },
+  "2026-10-13": {
+   "operating": 90,
+   "fund": 277,
+   "real_estate": 17
+  },
+  "2026-10-14": {
+   "operating": 81,
+   "fund": 241,
+   "real_estate": 27
+  },
+  "2026-10-15": {
+   "operating": 67,
+   "fund": 261,
+   "real_estate": 17
+  },
+  "2026-10-16": {
+   "operating": 40,
+   "fund": 203,
+   "real_estate": 20
+  },
+  "2026-10-19": {
+   "operating": 53,
+   "fund": 152,
+   "real_estate": 19
+  },
+  "2026-10-20": {
+   "operating": 39,
+   "fund": 150,
+   "real_estate": 17
+  },
+  "2026-10-21": {
+   "operating": 57,
+   "fund": 187,
+   "real_estate": 15
+  },
+  "2026-10-22": {
+   "operating": 53,
+   "fund": 194,
+   "real_estate": 14
+  },
+  "2026-10-23": {
+   "operating": 51,
+   "fund": 264,
+   "real_estate": 16
+  },
+  "2026-10-26": {
+   "operating": 37,
+   "fund": 160,
+   "real_estate": 11
+  },
+  "2026-10-27": {
+   "operating": 57,
+   "fund": 149,
+   "real_estate": 17
+  },
+  "2026-10-28": {
+   "operating": 53,
+   "fund": 160,
+   "real_estate": 8
+  },
+  "2026-10-29": {
+   "operating": 37,
+   "fund": 182,
+   "real_estate": 17
+  },
+  "2026-10-30": {
+   "operating": 54,
+   "fund": 208,
+   "real_estate": 19
+  },
+  "2026-11-02": {
+   "operating": 58,
+   "fund": 129,
+   "real_estate": 12
+  },
+  "2026-11-03": {
+   "operating": 49,
+   "fund": 193,
+   "real_estate": 12
+  },
+  "2026-11-04": {
+   "operating": 52,
+   "fund": 252,
+   "real_estate": 14
+  },
+  "2026-11-05": {
+   "operating": 50,
+   "fund": 203,
+   "real_estate": 9
+  },
+  "2026-11-06": {
+   "operating": 80,
+   "fund": 189,
+   "real_estate": 19
+  },
+  "2026-11-09": {
+   "operating": 52,
+   "fund": 136,
+   "real_estate": 4
+  },
+  "2026-11-10": {
+   "operating": 65,
+   "fund": 191,
+   "real_estate": 9
+  },
+  "2026-11-12": {
+   "operating": 69,
+   "fund": 258,
+   "real_estate": 30
+  },
+  "2026-11-13": {
+   "operating": 74,
+   "fund": 255,
+   "real_estate": 7
+  },
+  "2026-11-16": {
+   "operating": 67,
+   "fund": 169,
+   "real_estate": 23
+  },
+  "2026-11-17": {
+   "operating": 54,
+   "fund": 169,
+   "real_estate": 18
+  },
+  "2026-11-18": {
+   "operating": 53,
+   "fund": 181,
+   "real_estate": 20
+  },
+  "2026-11-19": {
+   "operating": 71,
+   "fund": 240,
+   "real_estate": 23
+  },
+  "2026-11-20": {
+   "operating": 53,
+   "fund": 175,
+   "real_estate": 16
+  },
+  "2026-11-23": {
+   "operating": 57,
+   "fund": 155,
+   "real_estate": 14
+  },
+  "2026-11-24": {
+   "operating": 64,
+   "fund": 230,
+   "real_estate": 12
+  },
+  "2026-11-25": {
+   "operating": 56,
+   "fund": 239,
+   "real_estate": 10
+  },
+  "2026-11-27": {
+   "operating": 18,
+   "fund": 109,
+   "real_estate": 3
+  },
+  "2026-11-30": {
+   "operating": 31,
+   "fund": 139,
+   "real_estate": 12
+  },
+  "2026-12-01": {
+   "operating": 83,
+   "fund": 189,
+   "real_estate": 18
+  },
+  "2026-12-02": {
+   "operating": 55,
+   "fund": 199,
+   "real_estate": 15
+  },
+  "2026-12-03": {
+   "operating": 59,
+   "fund": 157,
+   "real_estate": 15
+  }
+ }
+}
