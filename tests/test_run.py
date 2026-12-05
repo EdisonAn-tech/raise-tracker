@@ -13,7 +13,7 @@ class FakeResp:
         self.text = text
 
 
-def fake_get(session, url):
+def fake_get(session, url, missing_ok=False):
     if url.endswith("form.20261203.idx"):
         return FakeResp((FIX / "form.20261203.idx").read_text())
     if "/2099999/" in url:

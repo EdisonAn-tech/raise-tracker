@@ -47,8 +47,12 @@ class _RateLimiter:
 _limiter = _RateLimiter(_SEC_RATE)
 
 
-def sec_get(session: requests.Session, url: str, retries: int = 3):
-    """GET a sec.gov URL politely. Returns the Response, or None on 404."""
+def sec_get(session: requests.Session, url: str, retries: int = 3, missing_ok: bool = False):
+    """GET a sec.gov URL politely. Returns the Response, or None on 404.
+
+    With missing_ok, a 403 also counts as "not there": sec.gov answers 403
+    rather than 404 for some files that don't exist, such as a holiday's index.
+    """
     for attempt in range(retries):
         _limiter.wait()
         try:
@@ -57,6 +61,8 @@ def sec_get(session: requests.Session, url: str, retries: int = 3):
             time.sleep(2 * (attempt + 1))
             continue
         if r.status_code == 404:
+            return None
+        if r.status_code == 403 and missing_ok and attempt >= 1:
             return None
         if r.status_code in (403, 429, 503):
             # 403/429 usually means the rate limit or a missing User-Agent.
@@ -77,6 +83,17 @@ _INDEX_LINE = re.compile(
 def daily_index_url(day: date) -> str:
     quarter = (day.month - 1) // 3 + 1
     return f"{SEC_ARCHIVES}/daily-index/{day.year}/QTR{quarter}/form.{day:%Y%m%d}.idx"
+
+
+def quarter_index_files(session, year: int, quarter: int) -> set | None:
+    """Names of the daily index files EDGAR has posted for a quarter, or None if unknown."""
+    r = sec_get(session, f"{SEC_ARCHIVES}/daily-index/{year}/QTR{quarter}/index.json", missing_ok=True)
+    if r is None:
+        return None
+    try:
+        return {item["name"] for item in r.json()["directory"]["item"]}
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 def parse_daily_index(text: str, forms=("D", "D/A")) -> list[dict]:

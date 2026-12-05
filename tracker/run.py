@@ -43,17 +43,33 @@ def business_days(days: int, today: date):
 
 def pull_filings(session, days: int, seen: dict, today: date) -> list[dict]:
     rows = []
+    posted = {}
+    fetched = 0
     for day in business_days(days, today):
-        r = edgar.sec_get(session, edgar.daily_index_url(day))
+        q = (day.year, (day.month - 1) // 3 + 1)
+        if q not in posted:
+            posted[q] = edgar.quarter_index_files(session, *q)
+        if posted[q] is not None and f"form.{day:%Y%m%d}.idx" not in posted[q]:
+            continue  # holiday, or today's index isn't posted yet
+        r = edgar.sec_get(session, edgar.daily_index_url(day), missing_ok=True)
         if r is None:
-            continue  # weekend, holiday, or today's index isn't posted yet
+            continue
+        fetched += 1
         day_rows = [x for x in edgar.parse_daily_index(r.text) if x["accession"] not in seen]
         print(f"{day}: {len(day_rows)} new Form D filings", flush=True)
         rows.extend(day_rows)
 
+    if fetched == 0 and days >= 4:
+        sys.exit("SEC returned none of the daily index files. Check that SEC_USER_AGENT "
+                 "is set to a name and email; the SEC refuses requests without one.")
+
     filings = []
     for i, row in enumerate(rows, 1):
-        r = edgar.sec_get(session, row["xml_url"])
+        try:
+            r = edgar.sec_get(session, row["xml_url"], missing_ok=True)
+        except RuntimeError as e:
+            print(f"  skipped for now, will retry next run: {e}", file=sys.stderr)
+            continue
         if r is None:
             seen[row["accession"]] = row["filed"]
             continue
