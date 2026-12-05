@@ -1,0 +1,11 @@
+Description:           Daily Index of EDGAR Dissemination Feed by Form Type
+Last Data Received:    December 3, 2026
+Comments:              webmaster@sec.gov
+
+Form Type   Company Name                                                  CIK         Date Filed  File Name
+---------------------------------------------------------------------------------------------------------------------------------------------
+8-K         SOME PUBLIC CO                                                0000012345  20261203    edgar/data/12345/0000012345-26-000101.txt
+D           Example Care Labs, Inc.                                       2099999     20261203    edgar/data/2099999/0002099999-26-000001.txt
+D           Example Growth Fund II, LP                                    2099998     20261203    edgar/data/2099998/0002099998-26-000001.txt
+D/A         Example Apartments Owner LLC                                  2099997     20261203    edgar/data/2099997/0002099997-26-000002.txt
+SC 13D      OTHER CO                                                      0000055555  20261203    edgar/data/55555/0000055555-26-000009.txt

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form D Raise Tracker</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e3e3df;
+    --grid: #ececec;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --accent-bg: #e8f1fc;
+    --hit-bg: #fff4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --grid: #2a2a2a;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --accent-bg: #1a2a3d;
+      --hit-bg: #3a3218;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+    padding: 24px clamp(12px, 3vw, 40px) 60px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .l { color: var(--text-secondary); font-size: 13px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .filters input[type=search], .filters input[type=text], .filters select {
+    font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface-1); color: var(--text-primary);
+  }
+  .filters input[type=search] { min-width: 220px; }
+  .filters input[type=text] { min-width: 280px; }
+  .chip { font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  .chip[aria-pressed=true] { background: var(--accent-bg); border-color: var(--series-1); }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card .note { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: 180px; }
+  #tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; white-space: nowrap; }
+  #tip strong { display: block; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 8px 10px;
+    border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .co { font-weight: 600; font-size: 15px; }
+  .co a { color: inherit; }
+  .legal { color: var(--text-secondary); font-size: 12px; }
+  .blurb { margin-top: 4px; max-width: 520px; }
+  .tags { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); }
+  .people, .links { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .links a { margin-right: 10px; color: var(--series-1); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .roles a { color: var(--series-1); }
+  .role { font-size: 13px; margin-top: 3px; }
+  .role.hit { background: var(--hit-bg); border-radius: 4px; padding: 0 4px; }
+  .muted { color: var(--text-secondary); font-size: 13px; }
+  .more { display: block; margin: 12px auto 0; }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 760px) { .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Form D Raise Tracker</h1>
+  <p class="sub" id="sub">Loading…</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <select id="range" aria-label="Date range">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="180">Last 180 days</option>
+    </select>
+    <input type="search" id="q" placeholder="Search company, city, person, blurb" aria-label="Search">
+    <button class="chip" data-tag="healthtech" aria-pressed="false">Healthtech</button>
+    <button class="chip" data-tag="nyc" aria-pressed="false">NYC</button>
+    <button class="chip" data-tag="venture" aria-pressed="false">Venture-size</button>
+    <button class="chip" data-tag="young" aria-pressed="false">Founded ≤5 yrs</button>
+    <button class="chip" data-tag="roles" aria-pressed="false">Has open roles</button>
+    <button class="chip" data-tag="keyword" aria-pressed="false">Role keyword match</button>
+    <input type="text" id="kw" aria-label="Role keywords, comma separated" title="Job titles containing these words get highlighted">
+  </div>
+
+  <div class="card">
+    <h2>Operating-company raises per week</h2>
+    <p class="note" id="chartnote">Startups and other operating companies only, after the filters above. Funds and real estate are dropped.</p>
+    <div id="chart"><div id="tip" role="status"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-sort="name">Company</th>
+          <th data-sort="filed">Filed</th>
+          <th class="num" data-sort="amount_sold">Raised</th>
+          <th class="num hide-sm" data-sort="investors">Investors</th>
+          <th class="hide-sm" data-sort="city">Location</th>
+          <th data-sort="roles">Open roles</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button class="chip more" id="more" hidden>Show more</button>
+  </div>
+  <p class="muted">Source: SEC EDGAR Form D filings, read daily. A Form D lists the amount sold and investor count, not investor names or the round name. Websites are matched from the company name and can be wrong; check before reaching out. Open roles come from public Greenhouse, Lever and Ashby boards only.</p>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  };
+  const money = (n) => n == null ? "—" : n >= 1e9 ? `$${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `$${Math.round(n/1e3)}K` : `$${n}`;
+  const title = (s) => (s || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  const safeUrl = (u) => /^https:\/\//i.test(u || "") ? u : null;
+
+  let all = [], meta = {}, sortKey = "filed", sortDir = -1, shown = 100;
+  const active = new Set();
+
+  const keywords = () => $("#kw").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const roleHits = (r) => {
+    const kws = keywords();
+    return ((r.roles && r.roles.jobs) || []).filter((j) => kws.some((k) => (j.title || "").toLowerCase().includes(k)));
+  };
+
+  function filtered() {
+    const days = +$("#range").value;
+    const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const q = $("#q").value.trim().toLowerCase();
+    return all.filter((r) => {
+      if (r.filed < since) return false;
+      for (const t of active) {
+        if (t === "roles") { if (!(r.roles && r.roles.count > 0)) return false; }
+        else if (t === "keyword") { if (!roleHits(r).length) return false; }
+        else if (!r.tags.includes(t)) return false;
+      }
+      if (q) {
+        const hay = [r.name, r.legal_name, r.city, r.state, r.blurb, r.industry, ...(r.people || []).map((p) => p.name)].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function tiles(rows) {
+    const box = $("#tiles"); box.replaceChildren();
+    const data = [
+      [rows.length, "Operating raises in view"],
+      [rows.filter((r) => r.tags.includes("healthtech")).length, "Healthtech"],
+      [rows.filter((r) => r.tags.includes("nyc")).length, "NYC"],
+      [rows.filter((r) => r.roles && r.roles.count > 0).length, "Hiring on a public board"],
+    ];
+    for (const [v, l] of data) box.append(el("div", { class: "tile" }, el("div", { class: "v", text: v.toLocaleString() }), el("div", { class: "l", text: l })));
+  }
+
+  function weekStart(iso) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function chart(rows) {
+    const box = $("#chart"), tip = $("#tip");
+    box.querySelector("svg")?.remove();
+    const weeks = new Map();
+    const days = +$("#range").value;
+    const end = new Date();
+    for (let d = new Date(Date.now() - days * 864e5); d <= end; d = new Date(d.getTime() + 7 * 864e5)) weeks.set(weekStart(d.toISOString().slice(0, 10)), 0);
+    weeks.set(weekStart(end.toISOString().slice(0, 10)), weeks.get(weekStart(end.toISOString().slice(0, 10))) || 0);
+    for (const r of rows) { const w = weekStart(r.filed); if (weeks.has(w)) weeks.set(w, weeks.get(w) + 1); }
+    const data = [...weeks.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const W = box.clientWidth || 800, H = 180, padL = 36, padB = 22, padT = 8;
+    const max = Math.max(1, ...data.map((d) => d[1]));
+    const step = Math.pow(10, Math.floor(Math.log10(max))); let top = Math.ceil(max / step) * step;
+    if (top % 2) top += step === 1 ? 1 : step;  // keep the midline tick a whole number
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Operating-company raises per week");
+    const mk = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const y = (v) => padT + (H - padT - padB) * (1 - v / top);
+    for (const v of [0, top / 2, top]) {
+      svg.append(mk("line", { x1: padL, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 }));
+      const t = mk("text", { x: padL - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--text-secondary)" });
+      t.textContent = Math.round(v); svg.append(t);
+    }
+    const slot = (W - padL) / data.length, bw = Math.max(3, Math.min(40, slot - 2));
+    data.forEach(([wk, n], i) => {
+      const x = padL + i * slot + (slot - bw) / 2, h = Math.max(0, y(0) - y(n));
+      const r = Math.min(4, bw / 2, h);
+      const path = h > 0
+        ? `M${x},${y(0)} V${y(n) + r} Q${x},${y(n)} ${x + r},${y(n)} H${x + bw - r} Q${x + bw},${y(n)} ${x + bw},${y(n) + r} V${y(0)} Z`
+        : "";
+      if (path) svg.append(mk("path", { d: path, fill: "var(--series-1)" }));
+      const hit = mk("rect", { x: padL + i * slot, y: padT, width: slot, height: H - padT - padB, fill: "transparent", tabindex: 0 });
+      hit.setAttribute("aria-label", `Week of ${wk}: ${n} raises`);
+      const show = () => {
+        tip.replaceChildren(el("strong", { text: `${n} raises` }), document.createTextNode(`Week of ${wk}`));
+        tip.style.display = "block";
+        const left = Math.min(Math.max(0, (x / W) * box.clientWidth - 40), box.clientWidth - 140);
+        tip.style.left = left + "px"; tip.style.top = "-6px";
+      };
+      hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+      hit.addEventListener("pointerleave", () => (tip.style.display = "none"));
+      hit.addEventListener("blur", () => (tip.style.display = "none"));
+      svg.append(hit);
+      if (data.length <= 14 || i % Math.ceil(data.length / 8) === 0) {
+        const t = mk("text", { x: x + bw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)" });
+        t.textContent = wk.slice(5).replace("-", "/"); svg.append(t);
+      }
+    });
+    box.prepend(svg);
+  }
+
+  function row(r) {
+    const site = safeUrl(r.website);
+    const nameNode = site ? el("a", { href: site, target: "_blank", rel: "noopener" }, r.name) : document.createTextNode(r.name);
+    const first = el("td", {},
+      el("div", { class: "co" }, nameNode),
+      r.legal_name !== r.name ? el("div", { class: "legal", text: r.legal_name }) : null,
+      r.blurb ? el("div", { class: "blurb", text: r.blurb }) : el("div", { class: "blurb muted", text: r.industry ? `Industry on filing: ${r.industry}` : "" }),
+      el("div", { class: "tags" }, ...r.tags.map((t) => el("span", { class: "tag", text: { healthtech: "Healthtech", nyc: "NYC", venture: "Venture-size", young: "Founded ≤5 yrs" }[t] || t }))),
+    );
+    if (r.people && r.people.length) {
+      first.append(el("div", { class: "people", text: r.people.slice(0, 4).map((p) => `${title(p.name)} (${(p.roles || []).map((x) => x.replace("Executive Officer", "Exec")).join(", ")})`).join(" · ") }));
+    }
+    const q = encodeURIComponent(r.name + (r.city ? " " + title(r.city) : ""));
+    const links = el("div", { class: "links" });
+    if (safeUrl(r.sec_url)) links.append(el("a", { href: r.sec_url, target: "_blank", rel: "noopener", text: "SEC filing" }));
+    links.append(el("a", { href: `https://www.google.com/search?q=${q}`, target: "_blank", rel: "noopener", text: "Google" }));
+    links.append(el("a", { href: `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(r.name)}`, target: "_blank", rel: "noopener", text: "LinkedIn" }));
+    first.append(links);
+
+    const rolesTd = el("td", { class: "roles" });
+    if (r.roles && r.roles.count > 0) {
+      const board = safeUrl(r.roles.board);
+      rolesTd.append(board ? el("a", { href: board, target: "_blank", rel: "noopener", text: `${r.roles.count} open` }) : document.createTextNode(`${r.roles.count} open`));
+      if (r.roles.match === "name") rolesTd.append(el("div", { class: "muted", text: "board matched by name, verify" }));
+      const hits = new Set(roleHits(r));
+      for (const j of r.roles.jobs.slice(0, 4)) {
+        const u = safeUrl(j.url);
+        const label = j.title + (j.location ? ` · ${j.location}` : "");
+        rolesTd.append(el("div", { class: "role" + (hits.has(j) ? " hit" : "") }, u ? el("a", { href: u, target: "_blank", rel: "noopener", text: label }) : label));
+      }
+    } else if (r.roles) {
+      rolesTd.append(el("span", { class: "muted", text: "Board found, 0 open" }));
+    } else {
+      rolesTd.append(el("span", { class: "muted", text: "No public board found" }));
+    }
+    const amount = el("td", { class: "num" }, money(r.amount_sold));
+    if (r.offering_amount && r.offering_amount !== r.amount_sold) amount.append(el("div", { class: "muted", text: `of ${money(r.offering_amount)}` }));
+    return el("tr", {},
+      first,
+      el("td", {}, r.filed, r.form === "D/A" ? el("div", { class: "muted", text: "amendment" }) : null),
+      amount,
+      el("td", { class: "num hide-sm", text: r.investors ?? "—" }),
+      el("td", { class: "hide-sm", text: [title(r.city), r.state].filter(Boolean).join(", ") }),
+      rolesTd,
+    );
+  }
+
+  function render() {
+    const rows = filtered();
+    const val = (r) => sortKey === "roles" ? (r.roles ? r.roles.count : -1) : (r[sortKey] ?? "");
+    rows.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+    tiles(rows); chart(rows);
+    const body = $("#rows"); body.replaceChildren(...rows.slice(0, shown).map(row));
+    if (!rows.length) body.append(el("tr", {}, el("td", { colspan: 6, class: "muted", text: "No companies match these filters." })));
+    $("#more").hidden = rows.length <= shown;
+  }
+
+  document.querySelectorAll(".chip[data-tag]").forEach((b) => b.addEventListener("click", () => {
+    const t = b.dataset.tag;
+    active.has(t) ? active.delete(t) : active.add(t);
+    b.setAttribute("aria-pressed", active.has(t)); shown = 100; render();
+  }));
+  document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
+    const k = th.dataset.sort; sortDir = sortKey === k ? -sortDir : (k === "name" || k === "city" ? 1 : -1); sortKey = k; render();
+  }));
+  for (const id of ["#range", "#q", "#kw"]) $(id).addEventListener("input", () => { shown = 100; render(); });
+  $("#more").addEventListener("click", () => { shown += 100; render(); });
+  window.addEventListener("resize", () => chart(filtered()));
+
+  Promise.all([fetch("data/companies.json").then((r) => r.json()), fetch("data/meta.json").then((r) => r.json())])
+    .then(([rows, m]) => {
+      all = rows; meta = m;
+      $("#kw").value = (m.role_keywords || []).join(", ");
+      const counts = Object.values(m.counts_by_day || {});
+      const sum = (k) => counts.reduce((s, c) => s + (c[k] || 0), 0);
+      const dropped = sum("fund") + sum("real_estate");
+      $("#sub").textContent = `Updated ${new Date(m.updated).toLocaleString()} · ${(sum("operating") + dropped).toLocaleString()} Form D filings read in the last ${m.window_days} days, ${dropped.toLocaleString()} funds and real estate deals filtered out · Venture-size means ${money(m.venture_min)} to ${money(m.venture_max)}`;
+      render();
+    })
+    .catch(() => { $("#sub").textContent = "No data yet. Run the GitHub Action once (see README)."; });
+})();
+</script>
+</body>
+</html>
