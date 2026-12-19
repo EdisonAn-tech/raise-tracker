@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T17:43+00:00",
+ "updated": "2026-12-19T17:03+00:00",
  "window_days": 180,
  "venture_min": 2000000,
  "venture_max": 150000000,
@@ -339,6 +339,11 @@
   "2026-12-17": {
    "operating": 55,
    "fund": 299,
+   "real_estate": 16
+  },
+  "2026-12-18": {
+   "operating": 66,
+   "fund": 283,
    "real_estate": 16
   }
  }
